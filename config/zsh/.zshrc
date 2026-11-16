@@ -176,5 +176,50 @@ function cheatsh() {
     curl cheat.sh/"$1"
 }
 
+# Searchable cheat sheet of zsh and ghostty keybinds, on ctrl+/
+function _keys_hint_list() {
+    setopt localoptions extendedglob
+    local -A named=(
+        '^[[A' Up '^[[B' Down '^[[C' Right '^[[D' Left
+        '^[OA' Up '^[OB' Down '^[OC' Right '^[OD' Left
+        '^[[1;5C' Ctrl+Right '^[[1;5D' Ctrl+Left '^[[1;3C' Alt+Right '^[[1;3D' Alt+Left
+        '^[[H' Home '^[[F' End '^[[3~' Delete '^[[Z' Shift+Tab
+        '^I' Tab '^M' Enter '^J' Enter '^?' Backspace '^@' Ctrl+Space '^_' Ctrl+/ '^[' Esc
+    )
+    local line key widget
+    bindkey | while read -r line; do
+        [[ $line == *'"-"'* ]] && continue
+        widget=${line##* }
+        key=${${line% *}:1:-1}
+        [[ $widget == (self-insert*|digit-argument|neg-argument|bracketed-paste|undefined-key) ]] && continue
+        if [[ -n ${named[$key]} ]]; then
+            key=${named[$key]}
+        elif [[ $key == '^[['* || $key == '^[O'* ]]; then
+            continue
+        else
+            key=${key//'^['/Alt+}
+            key=${key//'^?'/Backspace }
+            key=${key//(#b)\^(?)/Ctrl+${match[1]} }
+            key=${key% }
+            [[ $key == *+ ]] && key+=Space
+        fi
+        print -r -- "zsh"$'\t'"$key"$'\t'"$widget"
+    done
+    if command -v ghostty >/dev/null; then
+        ghostty +list-keybinds 2>/dev/null | while read -r line; do
+            [[ $line =~ '^keybind = (.+)=([^=]+)$' ]] &&
+                print -r -- "ghostty"$'\t'"${match[1]}"$'\t'"${match[2]}"
+        done
+    fi
+}
+
+function keys-hint-widget() {
+    _keys_hint_list | column -t -s $'\t' |
+        fzf --height 60% --reverse --prompt 'Keys ' --header 'zsh and ghostty keybinds' >/dev/null
+    zle reset-prompt
+}
+zle -N keys-hint-widget
+bindkey '^_' keys-hint-widget
+
 # Machine-local additions
 [[ -r "$ZDOTDIR/user.zsh" ]] && source "$ZDOTDIR/user.zsh"
