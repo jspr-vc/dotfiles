@@ -34,7 +34,6 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
   "worktree": {
     "baseRef": "fresh"
   },
