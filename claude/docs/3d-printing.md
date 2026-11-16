@@ -45,6 +45,19 @@ Exceptions, from earlier prints:
 - If PETG supports weld to the part, widen top Z distance to 0.3.
 - Design the part so supports stay off the surfaces that matter. A round or fillet that meets the bed prints stepped and rough, with or without supports. Stand the part on a flat or open end instead.
 
+## Pegboards
+
+Ask which board an accessory is for.
+
+| Board | Holes | Pitch | Panel |
+|---|---|---|---|
+| Round hole | 5 mm round | 15 mm | sheet steel, 1 to 1.5 mm |
+| Square hole | 9.5 to 9.8 mm square, measured | 38 mm | plastic, listed as 2 mm, not measured |
+
+Square hole board: size pegs to the 9.5 mm low end of the hole, and leave room behind the body for a 3 mm panel in case it is thicker than listed. No accessory has been made for it yet.
+
+Round hole board: pegs 4.2 mm across flats (octagonal), a hook peg above a stub peg 30 mm apart, 1.8 mm gap behind the body for the sheet. Print the part on its side with the pegs on the bed, so they need no supports. Working example: `~/claude-home/caliper-pegboard-holder/holder.py`. The fit has not been confirmed on the board yet.
+
 ## Building a 3MF from the command line
 
 - Bambu Studio's Flatpak sandbox sees only the home directory. Use absolute paths under it, never `/tmp`.
