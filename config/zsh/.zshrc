@@ -94,7 +94,6 @@ alias pkexec='pkexec '
 alias pip='pyenv exec pip'
 alias python='pyenv exec python'
 alias ds='systemctl start docker'
-alias printer='systemctl start cups ipp-usb'
 alias ld='sudo lazydocker'
 alias ghd='gh-dash'
 alias a='git add .'
@@ -138,6 +137,10 @@ function gwc() {
     else
         echo "No worktree selected."
     fi
+}
+
+function printer() {
+  sudo systemctl start cups ipp-usb
 }
 
 function venv() {
