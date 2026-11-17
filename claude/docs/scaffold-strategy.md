@@ -251,6 +251,7 @@ the instance to `drizzle({ cache })`, and every select routes through it.
 import { getTableName, is, Table } from "drizzle-orm";
 import { Cache } from "drizzle-orm/cache/core/cache";
 import type { CacheConfig } from "drizzle-orm/cache/core/types";
+import { extractUsedTable, PgTable } from "drizzle-orm/pg-core";
 
 export class RedisCache extends Cache {
   private defaultTtl: number;
@@ -297,7 +298,10 @@ export class RedisCache extends Cache {
     tables?: string | string[] | Table | Table[];
   }): Promise<void> {
     // normalise tags/tables to arrays, then:
-    const tableNames = tables.map((t) => (is(t, Table) ? getTableName(t) : t));
+    const tableNames = tables.flatMap((t): string[] => {
+      if (!is(t, Table)) return [t];
+      return is(t, PgTable) ? extractUsedTable(t) : [getTableName(t)];
+    });
     const keysToDelete = tags.map((t) => this.prefix(t));
 
     if (tableNames.length > 0) {
@@ -352,9 +356,10 @@ Notes and traps:
   so the `DEL` is concurrent with the statement, not after it. A read landing in that window
   repopulates pre-mutation rows and holds them for the full TTL. Fix it at the call site: have
   mutating actions invalidate again once their writes have resolved.
-- **`db.$cache.invalidate` is a no-op.** In 0.45.2 its body is empty (`invalidate: async
-  (_params) => {}`) while its type says otherwise, so a manual invalidation through it silently
-  does nothing. Keep a reference to your own `Cache` instance and call `onMutate` on it.
+- **`db.$cache.invalidate` depends on the driver.** On `postgres-js` in 0.45.4 it is wired to
+  `onMutate` and works (tested). It has been an empty no-op elsewhere (`invalidate: async
+  (_params) => {}` in 0.45.2), and other drivers are untested. Keeping a reference to your own
+  `Cache` instance and calling `onMutate` on it works on every driver.
 - **Match drizzle's table naming, or invalidation silently misses.** drizzle keys cached
   queries by `Table.Symbol.BaseName`, the name *before* a `pgTableCreator` prefix, so `profile`
   and not `frnd_profile`. `getTableName()` returns the prefixed name and will never match. Use
