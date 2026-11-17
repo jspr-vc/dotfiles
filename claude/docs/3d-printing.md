@@ -56,7 +56,9 @@ Ask which board an accessory is for.
 
 Square hole board: size pegs to the 9.5 mm low end of the hole, and leave room behind the body for a 3 mm panel in case it is thicker than listed. No accessory has been made for it yet.
 
-Round hole board: pegs 4.2 mm across flats (octagonal), a hook peg above a stub peg 30 mm apart, 1.8 mm gap behind the body for the sheet. Print the part on its side with the pegs on the bed, so they need no supports. Working example: `~/claude-home/caliper-pegboard-holder/holder.py`. The fit has not been confirmed on the board yet.
+Round hole board: pegs 4.2 mm across flats (octagonal), a hook peg above a stub peg 30 mm apart, 1.8 mm gap behind the body for the sheet. Print the part on its side with the pegs on the bed, so they need no supports. Working example: `~/claude-home/caliper-pegboard-holder/holder.py`. These pegs were printed and fit the board well.
+
+Holders load from the front. A closed slot that a long tool has to be threaded into from above is a hassle on the board.
 
 ## Building a 3MF from the command line
 
