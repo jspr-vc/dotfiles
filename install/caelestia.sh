@@ -56,6 +56,8 @@ patches="$share/shell-patches"
 patcher=/usr/local/bin/caelestia-shell-patch
 sudo install -m 755 "${DOTFILES}/system/caelestia-shell-patch" "$patcher"
 sync_copy "$patches_src" shell-patches
+# Left by the old polkit patch. The agent now lives in config/quickshell/polkit.
+sudo rm -rf /etc/xdg/quickshell/caelestia/modules/polkit
 sudo "$patcher" "$patches" || warn "a shell patch no longer applies; update it in $patches_src"
 
 sudo tee /etc/pacman.d/hooks/caelestia-shell-patches.hook >/dev/null <<HOOK

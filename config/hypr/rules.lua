@@ -116,8 +116,7 @@ local protected = {
         match = { class = "^(1password|com\\.onepassword\\.OnePassword)$", title = "negative:^(1Password)$" },
     },
     { name = "1password-quick-access", match = { title = "^(Quick Access — 1Password)$" } },
-    -- TEMP: polkit prompt unhidden from capture, restore this line when done
-    -- { name = "polkit-agent", layer = true, match = { namespace = "^(caelestia-polkit)$" } },
+    { name = "polkit-agent", layer = true, match = { namespace = "^(polkit-agent)$" } },
     { name = "discord", match = { class = "^(discord)$" } },
     { name = "slack", match = { class = "^(Slack)$" } },
     { name = "thunderbird", match = { class = "^(thunderbird|org.mozilla.Thunderbird)$" } },
@@ -215,7 +214,7 @@ hl.workspace_rule({ workspace = "special:special", gaps_out = 100 })
 
 hl.layer_rule({
     name = "caelestia-static",
-    match = { namespace = "^(caelestia-(border-exclusion|area-picker|polkit|polkit-scrim))$" },
+    match = { namespace = "^(caelestia-(border-exclusion|area-picker)|polkit-agent|polkit-agent-scrim)$" },
     no_anim = true,
 })
 hl.layer_rule({

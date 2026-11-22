@@ -15,7 +15,7 @@ config/      symlinked to ~/.config/<name>
   caelestia/ shell.json, cli.json (scheme postHook), custom schemes, user templates, shell-patches/ applied to the packaged shell
   nvim/      NvChad config, neovim itself comes from bob
   ghostty/ fuzzel/ gh-dash/ zsh/ tmux/ satty/ zathura/ MangoHud/ gtk-3.0/ xsettingsd/ xdg-desktop-portal/ starship.toml, electron and app flag files, dolphinrc kdeglobals baloofilerc
-bin/         symlinked to ~/.local/bin: audio-pick bt-pick win-pick keys-hint idle-suspend screenshot screenshot-unblocked swappy (satty shim) sddm-sync qt-sync game-mode clip-menu ocr idle-inhibit status-tray note kill-pick zen-sync
+bin/         symlinked to ~/.local/bin: audio-pick bt-pick win-pick keys-hint idle-suspend screenshot screenshot-unblocked swappy (satty shim) sddm-sync qt-sync polkit-agent game-mode clip-menu ocr idle-inhibit status-tray note kill-pick zen-sync
 home/        symlinked to ~ (.zshenv .gitconfig); identity and signing key go in ~/.gitconfig.local, not synced
 claude/      symlinked to ~/.claude: global CLAUDE.md, the docs it references, settings.json, skills
 sddm/        the login theme, copied to /usr/share/sddm/themes/caelestia

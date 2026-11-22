@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Start the Quickshell polkit prompt. If it has not registered with polkit
+# within 10 seconds, stop it and use hyprpolkitagent so auth still works.
+
+set -u
+
+unset CLAUDECODE CLAUDE_CODE_ENTRYPOINT CLAUDE_CODE_CHILD_SESSION
+
+qs -c polkit -n -d
+
+for _ in {1..20}; do
+    if [ "$(qs -c polkit ipc call polkit status 2>/dev/null)" = "registered" ]; then
+        exit 0
+    fi
+    sleep 0.5
+done
+
+qs -c polkit kill >/dev/null 2>&1
+systemctl --user start hyprpolkitagent
+caelestia shell toaster warn "Polkit prompt failed" \
+    "using hyprpolkitagent, check qs -c polkit log" lock >/dev/null 2>&1
+exit 1
