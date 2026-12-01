@@ -197,15 +197,6 @@ end)
 -- Workspace rules
 --------------------------------------------------------------------------
 
-util.on_created_empty("special:ai", "ghostty --working-directory=" .. util.home .. "/claude-home -e claude", {
-    float = true,
-    center = true,
-    size = { "monitor_w*0.5", "monitor_h*0.8" },
-    no_blur = true,
-    animation = "slide top",
-    no_screen_share = true,
-    opaque = true,
-})
 hl.workspace_rule({ workspace = "special:special", gaps_out = 100 })
 
 --------------------------------------------------------------------------

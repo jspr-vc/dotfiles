@@ -71,7 +71,7 @@ bind(MOD .. " + Tab", hl.dsp.exec_cmd("win-pick"), "[Launcher|Apps] window switc
 bind(MOD .. " + Q", hl.dsp.exec_cmd(terminal), "[Launcher|Apps] terminal")
 bind(MOD .. " + T", hl.dsp.exec_cmd(terminal), "[Launcher|Apps] terminal")
 bind(MOD .. " + ALT + T", hl.dsp.workspace.toggle_special("terminal"), "[Launcher|Apps] dropdown terminal")
-bind(MOD .. " + D", hl.dsp.workspace.toggle_special("ai"), "[Launcher|Apps] AI scratchpad")
+bind(MOD .. " + D", hl.dsp.exec_cmd(explorer .. " ~/Downloads"), "[Launcher|Apps] file explorer in Downloads")
 bind(MOD .. " + E", hl.dsp.exec_cmd(explorer), "[Launcher|Apps] file explorer")
 bind(MOD .. " + B", hl.dsp.exec_cmd(browser), "[Launcher|Apps] web browser")
 bind(
