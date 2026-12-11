@@ -10,7 +10,7 @@ Pick single app unless there is a second deployable or a package genuinely share
 stays available for content sites.
 
 - App behind a login, dashboard, internal tool, SaaS product: TanStack Start.
-- Public site where SEO, cached HTML, ISR, PPR or image optimisation matter (marketing,
+- Public site where SEO, cached HTML, ISR, PPR (`cacheComponents` in Next 16) or image optimisation matter (marketing,
   blog, docs, catalogue): Next.js.
 - A product with both: Start for the app, Next.js for the public site, as separate
   deployables in the monorepo.
@@ -20,7 +20,8 @@ TanStack Start conventions:
 - `@tanstack/react-start` via its Vite plugin. File routes in `src/routes/`, router in
   `src/router.tsx`. `routeTree.gen.ts` is committed and excluded from biome.
 - Data reads through route loaders, mutations through `createServerFn` with inputs validated
-  by `.inputValidator(zodSchema)`. Server functions are the single-consumer path; tRPC when
+  by `.validator(zodSchema)` (the method name in `@tanstack/react-start` 1.170; check the
+  installed version's `createServerFn` types if it doesn't typecheck). Server functions are the single-consumer path; tRPC when
   there is more than one consumer.
 - Auth guards in `beforeLoad` on a pathless layout route, not repeated per page.
 - better-auth handler mounted at `src/routes/api/auth/$.ts`, tRPC at `src/routes/api/trpc/$.ts`.
@@ -32,12 +33,42 @@ TanStack Start conventions:
 Next.js conventions, when chosen: App Router, `app/` dir, RSC for data reads, server actions
 for single-consumer mutations, `server-only` on the query layer.
 
+## UI components
+
+shadcn/ui with ui-sdk as the base (shadcn CLI 4.24+):
+`bunx shadcn@latest init --template start --base ui-sdk --preset ui-sdk-rhea`
+(`--template next` for Next.js). Rhea is the default style. Use `ui-sdk-nova` for dense data
+screens (admin tables, long forms), where rhea's filled inputs and roomier cards cost space.
+ui-sdk is in beta (0.1.0 betas as of December 2026), so APIs may still change.
+
+- If a release-age policy blocks installing `@ui-sdk/*`, stop and ask. Do not loosen the policy.
+- Add to the project's `AGENTS.md`: before using ui-sdk, follow the ui-sdk skill if installed and
+  read `node_modules/@ui-sdk/react/docs/llms.txt`. To build a new component, also search
+  `node_modules/@ui-sdk/react/docs/core.md` by heading and read `rendering.md` next to it.
+- Install the skill: `bunx skills@latest add vercel-labs/ui --skill ui-sdk`.
+- `@layer ui-sdk;` is the first line of `globals.css`, above `@import "tailwindcss"`. Nothing
+  may move it.
+- Anything outside shadcn's registry is built on `@ui-sdk/react` primitives. Never add Base UI
+  or Radix next to it.
+
+ui-sdk differs from Base UI in ways that older examples get wrong:
+
+- No `asChild`. Use `render`.
+- No Portal parts. Popups render in place on the top layer (`popover` or `<dialog>`), so
+  `z-50` and an ancestor's `overflow-hidden` have no effect.
+- No `TooltipProvider` or `DirectionProvider`, and no provider at all at the root.
+- Toasts use ui-sdk's own `Toaster` and `toast()`, not sonner.
+- Calendar is ui-sdk's own, not react-day-picker, and takes ISO date strings.
+- Boolean data attributes are empty strings: write `data-[selected]:`, not `data-selected:`.
+- Generated components import `cn` from the npm package `cn`, not `@/lib/utils`.
+- Slider needs an array value. A plain number renders two thumbs.
+
 ## Runtime and tooling (both shapes)
 
 - **bun** as runtime and package manager. Never npm/yarn/pnpm.
 - **biome** as formatter and linter. Root `biome.jsonc`, double quotes, space indent,
   `organizeImports` on as an assist action, `vcs.useIgnoreFile: true`.
-  Exclude `**/*.css` from the linter when using tailwind v4, its at-rules confuse the CSS parser.
+  Set `css.parser.tailwindDirectives: true` so tailwind v4 at-rules parse.
 - **lefthook** pre-commit running `bunx biome check --write --no-errors-on-unmatched
   --files-ignore-unknown=true {staged_files}` with `stage_fixed: true`.
 - **TypeScript** everywhere, type hints always.
@@ -58,8 +89,9 @@ Turborepo + bun workspaces. `workspaces.packages: ["apps/*", "packages/*"]`.
 - `packages/auth` better-auth: drizzle adapter, plugins, `permissions.ts` for access control.
 - `packages/api` tRPC router, context, handler, react/server glue. Keep `TRPC_ENDPOINT` in a
   server-free `config.ts` so client components never pull the db in.
-- `packages/ui` shadcn/ui on Base UI (`@base-ui/react`), never Radix. Neutral, cssVariables,
-  tailwind v4 via `@tailwindcss/postcss`, shared `globals.css`.
+- `packages/ui` shadcn/ui on ui-sdk (`@ui-sdk/react` + `@ui-sdk/core`, Vercel's headless
+  behaviors, React 19+), never Radix. Neutral, cssVariables, tailwind v4, shared `globals.css`.
+  Start apps load tailwind through `@tailwindcss/vite`, Next.js apps through `@tailwindcss/postcss`.
 - `packages/commons` shared consts, utils, zod schemas. Minimal dependencies.
 - `packages/typescript-config` `base.json`, `react-library.json`, `tanstack-start.json`,
   `nextjs.json`.
@@ -84,7 +116,16 @@ Flat TanStack Start app (or Next.js per the framework rule). `db/` at the root i
 
 ## Database
 
-drizzle-orm + Postgres. Neon in production. Local dev via docker-compose postgres.
+drizzle-orm + Postgres 19. Neon in production, in the region from the global region rule.
+Local dev via docker-compose postgres on the same major as prod.
+
+- Create the Neon project with `--pg-version 19`. Neon enables 19 per region; if it rejects 19,
+  create the project on 18 and use `postgres:18-alpine` locally.
+- Use 18 if the project needs Neon's Data API, Realtime or `anon`, which 19 lacks so far.
+- Pin `drizzle-orm@^0.45` and `drizzle-kit@^0.31`. drizzle 1.0 (in RC as of December 2026)
+  removes the query cache this doc's Redis adapter is built on (`drizzle-orm/cache/core`,
+  the `cache` option, `$withCache()`, `db.$cache`). Moving to 1.0 means moving caching into
+  the query layer first, and replacing the per-file `relations()` with one `defineRelations`.
 
 Driver choice, in order of preference:
 
@@ -98,7 +139,9 @@ Driver choice, in order of preference:
 3. **`neon-http`**. `drizzle-orm/neon-http` throws `No transactions support in neon-http driver`
    on every `.transaction()` call at any nesting depth. It only has `.batch()`. better-auth wraps
    user creation in a transaction, so this combination breaks signup. Avoid unless the app
-   provably never needs an interactive transaction.
+   provably never needs an interactive transaction. On drizzle 1.0 the import moves to
+   `drizzle-orm/postgres/neon-http` and the error reads `No interactive transactions support
+   in postgres HTTP drivers`.
 
 `neondatabase/neon_local` is Neon's official image but it proxies to a **real cloud branch**
 (requires `NEON_API_KEY` + `NEON_PROJECT_ID`), it is not a local emulator. Use it only if you
@@ -163,7 +206,7 @@ Rules:
 - Primary keys: `uuid` defaulted to `sql\`uuidv7()\`` for domain tables, `serial` for small
   lookup tables. Foreign key columns are named `<thing>Uuid`, except where an adapter
   dictates otherwise (better-auth names its user PK `id`, so FKs onto it stay `userId`).
-  `uuidv7()` is a Postgres 18 builtin, so create the Neon project on 18. Where an adapter
+  `uuidv7()` is a builtin from Postgres 18 on. Where an adapter
   generates ids itself (better-auth), give it `generateId: () => v7()` instead.
 - Every table gets `createdAt` / `updatedAt` with `defaultNow()` and `$onUpdateFn`.
 - `metadata: jsonb().$type<Record<string, unknown>>().notNull().default({})` as the escape hatch.
@@ -356,10 +399,9 @@ Notes and traps:
   so the `DEL` is concurrent with the statement, not after it. A read landing in that window
   repopulates pre-mutation rows and holds them for the full TTL. Fix it at the call site: have
   mutating actions invalidate again once their writes have resolved.
-- **`db.$cache.invalidate` depends on the driver.** On `postgres-js` in 0.45.4 it is wired to
-  `onMutate` and works (tested). It has been an empty no-op elsewhere (`invalidate: async
-  (_params) => {}` in 0.45.2), and other drivers are untested. Keeping a reference to your own
-  `Cache` instance and calling `onMutate` on it works on every driver.
+- **`db.$cache.invalidate` needs 0.45.4.** From 0.45.4 every driver wires it to `onMutate`
+  (tested on `postgres-js`). In 0.45.2 it was an empty no-op. Calling `onMutate` on your own
+  `Cache` instance works on any version.
 - **Match drizzle's table naming, or invalidation silently misses.** drizzle keys cached
   queries by `Table.Symbol.BaseName`, the name *before* a `pgTableCreator` prefix, so `profile`
   and not `frnd_profile`. `getTableName()` returns the prefixed name and will never match. Use
@@ -391,7 +433,11 @@ export const secondaryStorage = redis
   ? {
       get: async (key: string) => asString(await redis.get(RedisKey.Auth(key))),
       getAndDelete: async (key: string) => asString(await redis.getdel(RedisKey.Auth(key))),
-      increment: async (key: string) => redis.incr(RedisKey.Auth(key)),
+      increment: async (key: string, ttl: number) => {
+        const k = RedisKey.Auth(key);
+        const [n] = await redis.pipeline().incr(k).expire(k, ttl, "NX").exec<[number, number]>();
+        return n;
+      },
       set: async (key: string, value: string, ttl?: number) =>
         void (await redis.set(RedisKey.Auth(key), value, ttl ? { ex: ttl } : undefined)),
       delete: async (key: string) => void (await redis.del(RedisKey.Auth(key))),
@@ -399,7 +445,7 @@ export const secondaryStorage = redis
   : undefined;
 ```
 
-Four things bite here:
+Five things bite here:
 
 - **Set `session.storeSessionInDatabase: true`, and `verification.storeInDatabase: true`
   alongside it.** Verification values take the same path as sessions, so at the defaults a
@@ -414,24 +460,55 @@ Four things bite here:
 - **`getAndDelete` must be one operation** (`GETDEL`), not a read followed by a delete. Magic
   links and other single-use verification values are consumed through it, and two operations
   leave a window to replay the link.
-- The interface also requires `increment`. It is `INCR`, and it is easy to miss because the
-  types are bundled and will not grep.
+- The interface also requires `increment`. It is easy to miss because the types are bundled
+  and will not grep.
+- **`increment` must apply the `ttl`.** It is `increment(key, ttl)`, and a new key has to get
+  that TTL. A bare `INCR` leaves rate-limit counters with no expiry, so a user who hits a limit
+  once stays limited forever. `EXPIRE ... NX` sets it on the first increment only, so later
+  increments never extend the window.
 
 ## Data layer in apps
 
 TanStack query / table / form / charts. zod for schemas. tRPC when there is more than one
 consumer, `createServerFn` when there is one (server actions in Next.js apps).
 
+## AI chat and generated UI
+
+**AI SDK** for chat state, streaming and tools. Render known UI from typed tool calls: the
+tool input and output have zod schemas, and each tool maps to a shadcn component on ui-sdk.
+This is the default.
+
+Add **OpenUI** (Thesys, `@openuidev/react-lang`) only when the agent has to compose layouts
+that can't be defined ahead of time. Before adopting it in a project, run about 30 real
+prompts through both approaches and compare task success, broken UI, latency and total cost,
+including the component prompt. Keep tool calls for the known UI either way.
+
+When OpenUI is used:
+
+- Register our own components. Never `@openuidev/react-ui`, it depends on Radix.
+- Start with 10 to 15 higher-level components (`MetricCard`, `DataTable`), not raw primitives.
+- Call the model provider directly, not through the Thesys gateway, unless told otherwise.
+  Its streaming repairs don't apply then, so handle renderer errors and fall back to plain text.
+- Start with client-only rendering. As of December 2026 we found no TanStack Start or SSR docs.
+- `react-lang` depends on OpenUI's devtools and observability packages. Check the production
+  bundle and network traffic before shipping.
+- Treat generated UI as untrusted. Expose only the tools it needs, allowlist URLs and actions,
+  and check inputs and permissions on the server. `Query` and `Mutation` can call tools without
+  going through the model, and action slot restrictions weren't enforced as of December 2026.
+  Confirm consequential changes through UI the model doesn't control.
+- Save the raw output with the component library version, and keep old versions renderable.
+
 ## Email
 
-resend + react-email. Templates in their own package or `emails/` dir, with the react-email
+resend + react-email 6. Install `react-email` and import components from it;
+`@react-email/components` is deprecated. Templates in their own package or `emails/` dir, with the react-email
 preview server wired to a `dev:email` task. In local dev do not send, log the link or payload
 to the console instead.
 
 ## Local infra
 
 docker-compose for stateful services only. Application code runs on the host.
-postgres:18-alpine with a healthcheck, redis:8-alpine when needed, plus
+postgres:19-alpine (or the prod major) with a healthcheck, redis:8-alpine when needed, plus
 `hiett/serverless-redis-http` as an Upstash-compatible proxy so the same redis client works
 locally and in prod.
 

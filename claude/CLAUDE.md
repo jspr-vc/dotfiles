@@ -3,8 +3,9 @@
 ## Python
 
 - pyenv + pyenv-virtualenv, Python **3.10**. Stay on 3.10 unless told to upgrade.
-- `python` and `pip` are aliases for `pyenv exec python` / `pyenv exec pip`; call them bare. Never system python.
-- The active pyenv virtualenv is the isolation. Install deps with `pip install -r requirements.txt`.
+- Call `python` and `pip` bare. Never system python.
+- The pyenv global is a shared 3.12 virtualenv; never install project deps into it. If the project has no `.python-version`, run `pyenv virtualenv 3.10.16 <project> && pyenv local <project>` from its root. Use `pyenv local`, not `pyenv activate`, which doesn't persist between Bash calls.
+- Once `pyenv version` shows the project's virtualenv, install deps with `pip install -r requirements.txt`.
 - Type hints on all Python code.
 
 ## JavaScript / TypeScript
@@ -18,12 +19,18 @@
 ## Infrastructure
 
 - **OpenTofu** (`tofu`) for IaC.
+- Regions, without asking: order of preference is Philippines, then Singapore, then Tokyo.
+  - Request-path services (app servers and functions, Postgres, Redis, queues, workers) share one region: the first in that order that every one of them offers. If one lacks it, all move down.
+  - Other services (email, object storage behind a CDN, analytics) each take the first in that order they offer.
+  - When anything lands outside Singapore, say so in the project README.
+  - IDs: Vercel `sin1` (default is `iad1`, so always set `regions` in `vercel.json`), Neon `aws-ap-southeast-1` (CLI default is `aws-us-east-1`; Neon has no Tokyo), Upstash Global database with primary `ap-southeast-1` (regional databases are deprecated), AWS `ap-southeast-1`, Resend `ap-northeast-1` (no Singapore).
+  - PH exists only as the AWS Manila Local Zone `ap-southeast-1-mnl-1a` (EC2, ECS, EKS; no RDS, ElastiCache or S3), so a stack with a managed database lands in Singapore.
+- Email for projects under jspr: send through Resend from `<name>@pst.jspr.vc`.
 
 ## Git and GitHub
 
-- **Conventional commits** (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`, `test:`, `ci:`, `perf:`).
+- **Conventional commits**.
 - Before feature work on `main`, `staging` or `dev`: pull from remote, then branch. Commit and push to those branches only when told to.
-- **`gh`** for PRs, issues and checks.
 
 ## Code
 
@@ -40,8 +47,8 @@
 
 ## Scaffolding
 
-Before scaffolding any new project or app, read `~/.claude/docs/scaffold-strategy.md`: monorepo and single-app shapes, tooling, the Neon Postgres driver, db naming conventions, local infra.
+Before scaffolding any new project or app, read `~/.claude/docs/scaffold-strategy.md`: framework choice (TanStack Start default, Next.js for content sites), UI components (shadcn/ui on ui-sdk, not Radix), monorepo and single-app shapes, tooling, the Neon Postgres driver, db naming conventions, local infra.
 
 ## 3D printing
 
-Before writing an STL or a Bambu Studio 3MF, read `~/.claude/docs/3d-printing.md`: always ship a 3MF with the STL, the default slicer settings, the support settings, command line notes.
+Before writing an STL or a Bambu Studio 3MF, read `~/.claude/docs/3d-printing.md`.
