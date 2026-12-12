@@ -77,8 +77,6 @@ export default {
     unzip: "unpacks luarocks and plugin archives for lazy.nvim, also used by install/bootstrap.sh",
     "git-delta": "git diff pager, configured in home/.gitconfig",
     lazygit: "git TUI",
-    "herdr-app-desktop-bin": "desktop app with tabs for coding agents, shows which ones need you",
-    "hc-bin": "herdr-core, the background server that keeps herdr-app agents running",
     lazydocker: "docker TUI behind the ld alias",
     "gh-dash": "PR and issue dashboard behind the ghd alias, config/gh-dash",
     superfile: "terminal file manager behind the y function in .zshrc, config/superfile",
