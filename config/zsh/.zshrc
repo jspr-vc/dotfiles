@@ -116,8 +116,9 @@ alias gwr='git worktree remove'
 alias ck_ngrok='ngrok http --url=oryx-whole-bobcat.ngrok-free.app 6969'
 alias wkeys='wshowkeys -F "JetbrainsMono Nerd Font" -a bottom -a right &'
 alias killwkeys='pkill wshowkeys'
-alias xedge_on='hyprctl dispatch "hl.dsp.dpms({ action = \"on\", monitor = \"HDMI-A-1\" })"'
-alias xedge_off='hyprctl dispatch "hl.dsp.dpms({ action = \"off\", monitor = \"HDMI-A-1\" })"'
+# Input wakes every monitor from DPMS, so input wake is off while the Edge is off.
+alias xedge_on="hyprctl dispatch 'hl.dsp.dpms({ action = \"on\", monitor = \"HDMI-A-1\" })' >/dev/null && hyprctl eval 'hl.config({ misc = { key_press_enables_dpms = true, mouse_move_enables_dpms = true } })'"
+alias xedge_off="hyprctl eval 'hl.config({ misc = { key_press_enables_dpms = false, mouse_move_enables_dpms = false } })' >/dev/null && hyprctl dispatch 'hl.dsp.dpms({ action = \"off\", monitor = \"HDMI-A-1\" })'"
 alias mv_stl='mv --verbose --force ~/Downloads/*.{stl,3mf} ~/Documents/3d\ prints/'
 alias dot='cd ~/dotfiles && nvim .'
 alias dotc='cd ~/dotfiles && claude --model opus'
