@@ -1,17 +1,19 @@
 require("nvchad.configs.lspconfig").defaults()
 
--- "ts_ls"
 local servers = {
   "html",
   "cssls",
   "biome",
-  "tailwindcss", --[[ "pyright",  ]]
+  "tailwindcss",
   "ruff",
   "basedpyright",
   "ts_ls",
   "mdx_analyzer",
-  "terraform",
   "terraformls",
+  "taplo",
+  "jsonls",
+  "sqlls",
+  "postgres_lsp",
 }
 local nvlsp = require "nvchad.configs.lspconfig"
 
