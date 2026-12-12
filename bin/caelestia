@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# The shell passes its environment to every app it launches, so a restart from
+# inside Claude Code would turn off transcript saving in later sessions.
+
+unset CLAUDECODE CLAUDE_CODE_ENTRYPOINT CLAUDE_CODE_CHILD_SESSION
+exec /usr/bin/caelestia "$@"
