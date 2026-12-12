@@ -1,4 +1,3 @@
--- require "nvchad.mappings"
 local map = vim.keymap.set
 
 -- PERSONAL KEYMAPS
@@ -61,23 +60,12 @@ map("n", "<C-n>", "<cmd>NvimTreeToggle<CR>", { desc = "nvimtree toggle window" }
 map("n", "<leader>e", "<cmd>NvimTreeFocus<CR>", { desc = "nvimtree focus window" })
 
 -- telescope
--- map("n", "<leader>fw", "<cmd>Telescope live_grep<CR>", { desc = "telescope live grep" })
--- map("n", "<leader>fb", "<cmd>Telescope buffers<CR>", { desc = "telescope find buffers" })
--- map("n", "<leader>fh", "<cmd>Telescope help_tags<CR>", { desc = "telescope help page" })
--- map("n", "<leader>ma", "<cmd>Telescope marks<CR>", { desc = "telescope find marks" })
--- map("n", "<leader>fo", "<cmd>Telescope oldfiles<CR>", { desc = "telescope find oldfiles" })
--- map("n", "<leader>fz", "<cmd>Telescope current_buffer_fuzzy_find<CR>", { desc = "telescope find in current buffer" })
--- map("n", "<leader>cm", "<cmd>Telescope git_commits<CR>", { desc = "telescope git commits" })
--- map("n", "<leader>gt", "<cmd>Telescope git_status<CR>", { desc = "telescope git status" })
--- map("n", "<leader>pt", "<cmd>Telescope terms<CR>", { desc = "telescope pick hidden term" })
-
 map("n", "<leader>th", function()
   require("nvchad.themes").open {
     style = "flat",
   }
 end, { desc = "telescope nvchad themes" })
 
-map("n", "<leader>ff", "<cmd>Telescope find_files<cr>", { desc = "telescope find files" })
 map(
   "n",
   "<leader>fa",
@@ -87,15 +75,6 @@ map(
 
 -- terminal
 map("t", "<C-x>", "<C-\\><C-N>", { desc = "terminal escape terminal mode" })
-
--- new terminals
--- map("n", "<leader>h", function()
---   require("nvchad.term").new { pos = "sp" }
--- end, { desc = "terminal new horizontal term" })
---
--- map("n", "<leader>v", function()
---   require("nvchad.term").new { pos = "vsp" }
--- end, { desc = "terminal new vertical term" })
 
 -- toggleable
 map({ "n", "t" }, "<A-v>", function()
@@ -236,14 +215,6 @@ map("n", "<leader>q", tf.close_buffer, { desc = "general quit all" })
 map("n", "<leader>Q", function()
   tf.closeAllBufs(false)
 end, { desc = "general quit all except current" })
--- require("nvchad.tabufline").close_buffer()
---
--- -- closes all buffers
--- require("nvchad.tabufline").closeAllBufs(true)
--- require("nvchad.tabufline").closeAllBufs(false) -- excludes current buf
---
--- require("nvchad.tabufline").closeBufs_at_direction("left") -- or right
---
 
 -- nvzone/menu
 vim.keymap.set("n", "<C-t>", function()

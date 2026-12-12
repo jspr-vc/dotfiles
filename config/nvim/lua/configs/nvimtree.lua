@@ -16,8 +16,6 @@ return {
       max = 45,
       padding = 1,
     },
-    -- preserve_window_proportions = true,
-    -- adaptive_size = true,
   },
   renderer = {
     root_folder_label = false,

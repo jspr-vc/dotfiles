@@ -14,14 +14,9 @@ M.base46 = {
   },
 }
 
--- M.nvdash = {
---   load_on_startup = true,
--- }
-
 M.ui = {
   statusline = {
     theme = "default",
-    -- separator_style = "round",
   },
   cmp = {
     lspkind_text = true,
@@ -35,24 +30,9 @@ M.ui = {
   tabufline = {
     enabled = true,
   },
-  -- telescope = { style = "borderless" }, -- borderless / bordered
 }
 
 M.lsp = { signature = true }
-
--- M.mason = {
---   pkgs = {
---     "biome",
---     "lua-language-server",
---     "ruff",
---     "css-lsp",
---     "pyright",
---     "stylua",
---     "typescript-language-server",
---     "tailwindcss-language-server",
---     "html-lsp",
---   },
--- }
 
 M.colorify = {
   enabled = true,
@@ -60,12 +40,5 @@ M.colorify = {
   virt_text = "󱓻 ",
   highlight = { hex = true, lspvars = true },
 }
-
--- M.nvdash = { load_on_startup = true }
--- M.ui = {
---       tabufline = {
---          lazyload = false
---      }
--- }
 
 return M

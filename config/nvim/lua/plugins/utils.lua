@@ -18,10 +18,6 @@ return {
     dependencies = { "hrsh7th/nvim-cmp" },
     config = function()
       require("nvim-autopairs").setup {}
-      -- If you want to automatically add `(` after selecting a function or method
-      -- local cmp_autopairs = require("nvim-autopairs.completion.cmp")
-      -- local cmp = require("cmp")
-      -- cmp.event:on("confirm_done", cmp_autopairs.on_confirm_done())
     end,
   },
   {
@@ -32,21 +28,6 @@ return {
   },
   -- snacks.indent draws the guides
   { "lukas-reineke/indent-blankline.nvim", enabled = false },
-  -- {
-  --   "lukas-reineke/indent-blankline.nvim",
-  --   opts = {
-  --     enabled = true,
-  --     indent = {
-  --       char = "▏",
-  --       smart_indent_cap = true,
-  --     },
-  --     scope = {
-  --       char = "▎",
-  --       show_exact_scope = true,
-  --       show_end = true,
-  --     },
-  --   },
-  -- },
   {
     "rachartier/tiny-code-action.nvim",
     dependencies = {
@@ -128,17 +109,6 @@ return {
     end,
   },
 
-  --
-  -- {
-  --   "rachartier/tiny-cmdline.nvim",
-  --   init = function()
-  --     vim.o.cmdheight = 0
-  --     vim.g.tiny_cmdline = {
-  --       width = { value = "70%" },
-  --     }
-  --   end,
-  -- },
-
   -- lazy.nvim
   {
     "folke/snacks.nvim",
@@ -153,12 +123,6 @@ return {
       input = { enabled = true },
       lazygit = { enabled = true },
       scratch = { enabled = true },
-      -- scroll = {
-      -- enabled = true,
-      -- duration = 1,
-      -- fps = 180,
-      -- easing = "cubic",
-      -- },
       picker = {
         sources = {
           gh_issue = {},
