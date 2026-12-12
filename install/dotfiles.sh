@@ -20,6 +20,9 @@ for src in "${DOTFILES}"/home/.[!.]* "${DOTFILES}"/home/*; do
     link "$src" "${HOME}/$(basename "$src")"
 done
 
+# Git doesn't sync filter commands, so each clone has to register its own.
+git -C "$DOTFILES" config filter.caelestia-shell.clean bin/shell-json-clean
+
 mkdir -p "${HOME}/.ssh"
 chmod 700 "${HOME}/.ssh"
 link "${DOTFILES}/ssh/config" "${HOME}/.ssh/config"

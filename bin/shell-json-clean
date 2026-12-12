@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Git clean filter for config/caelestia/shell.json (see .gitattributes), so
+# toggles don't show up as changes. Reads the file on stdin.
+# Caelestia sets vpn.enabled to the connection state: always stored as true.
+# game-mode zeroes the frame and animations: its stashed originals are stored.
+
+set -euo pipefail
+
+stash="${XDG_STATE_HOME:-$HOME/.local/state}/game-mode/border"
+script='/^        "vpn": {/,/^        }/s/^\(            "enabled": \)false/\1true/'
+
+if [ -f "$stash" ]; then
+    read -r thickness rounding anim_scale <"$stash" || true
+    border='/^    "border": {/,/^    }/'
+    [ -n "${thickness:-}" ] && script+=$'\n'"$border"'s/^\( *"thickness": *\)[0-9.]*/\1'"$thickness/"
+    [ -n "${rounding:-}" ] && script+=$'\n'"$border"'s/^\( *"rounding": *\)[0-9.]*/\1'"$rounding/"
+    [ -n "${anim_scale:-}" ] && script+=$'\n''/^            "durations": {/,/^            }/s/^\( *"scale": *\)[0-9.]*/\1'"$anim_scale/"
+fi
+
+exec sed "$script"
