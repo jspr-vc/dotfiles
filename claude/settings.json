@@ -40,17 +40,12 @@
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": true,
     "feature-dev@claude-plugins-official": true,
-    "code-simplifier@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
     "commit-commands@claude-plugins-official": true,
     "claude-md-management@claude-plugins-official": true,
     "mattpocock-skills@claude-plugins-official": true,
-    "lua-lsp@claude-plugins-official": true,
-    "typesafe@typesafe-ai": true,
-    "tw@technical-writing-skills": true,
     "vercel@claude-plugins-official": true,
     "drawio@drawio": true,
-    "show-me@skills": true,
     "stripe@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
