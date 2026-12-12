@@ -122,6 +122,7 @@ alias xedge_off="hyprctl eval 'hl.config({ misc = { key_press_enables_dpms = fal
 alias mv_stl='mv --verbose --force ~/Downloads/*.{stl,3mf} ~/Documents/3d\ prints/'
 alias dot='cd ~/dotfiles && nvim .'
 alias dotc='cd ~/dotfiles && claude --model opus'
+alias sector-7='ssh sector-7'
 
 # Functions
 function docker_close() {
@@ -222,5 +223,103 @@ function keys-hint-widget() {
 zle -N keys-hint-widget
 bindkey '^_' keys-hint-widget
 
+# Drops duplicates, trivial commands and entries holding literal secrets from $HISTFILE.
+# -n lists what would go, -t also drops commands that don't resolve (typos), and an
+# optional glob drops entries containing it.
+function zshclean() {
+    emulate -L zsh
+    setopt extended_glob
+    local dry=0 typos=0
+    while [[ $1 == -[nt] ]]; do
+        [[ $1 == -n ]] && dry=1 || typos=1
+        shift
+    done
+    local pattern=$1 buf= line entry word reason i
+    local -a entries kept words
+    local -A seen
+    local trivial='(ls|l|ll|lt|la|x|q|r|s|clear|exit|pwd|cd|cd ..|cd -|history)'
+    local secret="*((sk|rk|pk)_(live|test)_|shp(ss|at|ca)_|gh[pous]_|github_pat_|xox[abp]-|AKIA[0-9A-Z](#c16)|whsec_|(#i)(api[_-]#key|token|secret|passw(or)#d)=[\"']#[A-Za-z0-9_./+-](#c16,))*"
+
+    fc -AI
+    # Multi-line entries are stored as lines ending in a backslash.
+    while IFS= read -r line; do
+        buf+=$line
+        [[ $line == *\\ ]] && { buf+=$'\n'; continue }
+        entries+=("$buf"); buf=
+    done < "$HISTFILE"
+
+    for (( i = $#entries; i > 0; i-- )); do
+        entry=${entries[i]}
+        words=(${(z)entry})
+        word=${(Q)words[1]}
+        reason=
+        if [[ -n ${seen[$entry]} ]]; then reason=duplicate
+        elif [[ $entry == ${~trivial} ]]; then reason=trivial
+        elif [[ $entry == ${~secret} ]]; then reason=secret
+        elif [[ -n $pattern && $entry == *${~pattern}* ]]; then reason=pattern
+        elif (( typos )) && [[ -n $word && $word != */* && $word != *=* && $word != \(* ]] && ! whence -- "$word" >/dev/null; then reason=unknown
+        fi
+        seen[$entry]=1
+        if [[ -n $reason ]]; then
+            (( dry )) && print -r -- "[$reason] $entry"
+        else
+            kept+=("$entry")
+        fi
+    done
+
+    print "$#entries entries, $(( $#entries - $#kept )) to drop"
+    (( dry )) && return
+    print -rl -- "${(@Oa)kept}" > "$HISTFILE"
+    print "Run 'exec zsh' to reload history in this shell."
+}
+
+# Wipes all of $HISTFILE and this shell's in-memory history.
+function zshclear() {
+    emulate -L zsh
+    read -q "?Delete all history in $HISTFILE? [y/N] " || { print; return 1 }
+    print
+    : > "$HISTFILE"
+    local size=$HISTSIZE
+    HISTSIZE=0
+    HISTSIZE=$size
+    print "History cleared. Other open shells keep theirs until restarted."
+}
+
+# Deletes Claude Code conversations, keeping per-project memory. With <days>, only older ones.
+function ccclean() {
+    emulate -L zsh
+    zmodload zsh/datetime
+    local dir=${CLAUDE_CONFIG_DIR:-$HOME/.claude} days=$1 before
+    local -a age
+    if [[ -n $days ]]; then
+        [[ $days == <-> ]] || { print -u2 "usage: ccclean [days]"; return 1 }
+        age=(-mtime +$days)
+    else
+        pgrep -x claude >/dev/null && { print -u2 "Claude Code is running. Close it first, or pass a day count."; return 1 }
+        read -q "?Delete every Claude Code conversation in $dir? [y/N] " || { print; return 1 }
+        print
+    fi
+    before=$(du -sh -- $dir | cut -f1)
+
+    find $dir/projects -regextype posix-extended -mindepth 2 -maxdepth 2 \
+        \( -name '*.jsonl' -o -regex '.*/[0-9a-f-]{36}' \) $age -exec rm -rf {} +
+    find $dir/{file-history,todos,shell-snapshots,session-env,debug,paste-cache}(N) \
+        -mindepth 1 -maxdepth 1 $age -exec rm -rf {} +
+    find $dir/projects -mindepth 1 -maxdepth 1 -type d -empty -delete
+
+    if [[ -f $dir/history.jsonl ]]; then
+        if [[ -n $days ]]; then
+            jq -c --argjson cut $(( (EPOCHSECONDS - days * 86400) * 1000 )) 'select(.timestamp >= $cut)' \
+                $dir/history.jsonl > $dir/history.jsonl.tmp && mv $dir/history.jsonl.tmp $dir/history.jsonl
+        else
+            rm -f $dir/history.jsonl
+        fi
+    fi
+    print "$dir: $before -> $(du -sh -- $dir | cut -f1)"
+}
+
 # Machine-local additions
 [[ -r "$ZDOTDIR/user.zsh" ]] && source "$ZDOTDIR/user.zsh"
+
+# Resend CLI
+export PATH="$HOME/.resend/bin:$PATH"
