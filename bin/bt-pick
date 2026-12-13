@@ -15,7 +15,7 @@ list_paired() {
         [ -n "$line" ] || continue
         mac=$(awk '{print $2}' <<<"$line")
         name=$(awk '{$1=""; $2=""; print}' <<<"$line" | sed 's/^ *//')
-        if bluetoothctl info "$mac" | grep -q "Connected: yes"; then
+        if grep -q "Connected: yes" <<<"$(bluetoothctl info "$mac")"; then
             printf '󰂱  %s\t%s\n' "$name" "$mac"
         else
             printf '󰂯  %s\t%s\n' "$name" "$mac"
@@ -41,7 +41,7 @@ name="${name#*  }"
 
 toast() { caelestia shell toaster "$1" "Bluetooth" "$2" bluetooth >/dev/null 2>&1 || true; }
 
-if bluetoothctl info "$mac" | grep -q "Connected: yes"; then
+if grep -q "Connected: yes" <<<"$(bluetoothctl info "$mac")"; then
     if bluetoothctl disconnect "$mac" >/dev/null; then
         toast success "Disconnected: $name"
     else

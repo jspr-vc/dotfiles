@@ -36,7 +36,7 @@ case "${1:-}" in
         for f in "${files[@]}"; do
             [ -e "$profile/$f" ] || continue
             rm -rf "${repo:?}/$f"
-            cp -r "$profile/$f" "$repo/$f"
+            cp -R "$profile/$f" "$repo/$f"
         done
         echo "pulled from $profile"
         ;;
@@ -45,7 +45,7 @@ case "${1:-}" in
         for f in "${files[@]}"; do
             [ -e "$repo/$f" ] || continue
             rm -rf "${profile:?}/$f"
-            cp -r "$repo/$f" "$profile/$f"
+            cp -R "$repo/$f" "$profile/$f"
         done
         ln -sfn "$DOTFILES/zen/user.js" "$profile/user.js"
         echo "pushed to $profile"

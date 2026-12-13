@@ -24,7 +24,7 @@ confirm() {
 
 save_image() {
     local mime dir file
-    mime=$(wl-paste --list-types | grep -m1 '^image/' || true)
+    mime=$(grep -m1 '^image/' <<<"$(wl-paste --list-types)" || true)
     if [ -z "$mime" ]; then
         toast warn "No image on the clipboard"
         return

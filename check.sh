@@ -37,7 +37,7 @@ fi
 if have shellcheck; then
     bash_files=()
     for f in "${sh_files[@]}"; do
-        head -n1 "$f" | grep -qE '^#!.*(bash|sh)' && bash_files+=("$f")
+        grep -qE '^#!.*(bash|sh)' <<<"$(head -n1 "$f")" && bash_files+=("$f")
     done
     run "shellcheck" shellcheck -x "${bash_files[@]}"
 else
@@ -64,7 +64,7 @@ if have pacman; then
         stale=()
         while read -r pkg ver; do
             desc="$db/$pkg-$ver/desc"
-            awk '/^%DEPENDS%$/ { d = 1; next } /^$/ { d = 0 } d' "$desc" | grep -qE '^qt6-base([<>=]|$)' || continue
+            awk '/^%DEPENDS%$/ { d = 1; next } /^$/ { d = 0 } d && /^qt6-base([<>=]|$)/ { f = 1 } END { exit !f }' "$desc" || continue
             [ "$(installed_at "$pkg-$ver")" -lt "$qt_date" ] && stale+=("$pkg")
         done < <(pacman -Qm)
         if [ ${#stale[@]} -gt 0 ]; then
