@@ -4,3 +4,25 @@ Include config.local
 # Over SSH, fall through to $SSH_AUTH_SOCK, the forwarded agent.
 Match host * exec "test -z \"$SSH_CONNECTION\""
   IdentityAgent ~/.1password/agent.sock
+
+Host seventh-heaven
+  HostName seventh-heaven
+  User manok
+  IdentityAgent ~/.1password/agent.sock
+  IdentityFile ~/.ssh/seventh-heaven.pub
+  IdentitiesOnly yes
+  ForwardAgent ~/.1password/agent.sock
+
+Host sector-7
+  User jspr
+  IdentityAgent ~/.1password/agent.sock
+  IdentityFile ~/.ssh/sector-7.pub
+  IdentitiesOnly yes
+
+Host sector-7-local
+  HostName 192.168.0.113
+  HostKeyAlias sector-7
+  User jspr
+  IdentityAgent ~/.1password/agent.sock
+  IdentityFile ~/.ssh/sector-7.pub
+  IdentitiesOnly yes

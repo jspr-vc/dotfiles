@@ -145,6 +145,7 @@ alias mv_stl='mv --verbose --force ~/Downloads/*.{stl,3mf} ~/Documents/3d\ print
 alias dot='cd ~/dotfiles && nvim .'
 alias dotc='cd ~/dotfiles && claude --model opus'
 alias sector-7='ssh sector-7'
+alias sector-7-local='ssh sector-7-local'
 
 # Functions
 function docker_close() {
