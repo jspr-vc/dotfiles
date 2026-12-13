@@ -809,9 +809,30 @@
                     "id": "vpn-sg-sin",
                     "interface": "sg-sin",
                     "name": "wireguard"
+                },
+                {
+                    "connectCmd": [
+                        "sudo",
+                        "-n",
+                        "tailscale",
+                        "set",
+                        "--exit-node=ph-mnl-wg-001.mullvad.ts.net",
+                        "--exit-node-allow-lan-access"
+                    ],
+                    "disconnectCmd": [
+                        "sudo",
+                        "-n",
+                        "tailscale",
+                        "set",
+                        "--exit-node="
+                    ],
+                    "displayName": "Manila (Tailscale)",
+                    "id": "vpn-ts-mnl",
+                    "interface": "tailscale0",
+                    "name": "tailscale"
                 }
             ],
-            "selectedProvider": "vpn-sg-sin"
+            "selectedProvider": "vpn-ts-mnl"
         }
     }
 }
