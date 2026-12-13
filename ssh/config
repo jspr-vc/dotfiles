@@ -1,5 +1,6 @@
 # Per-machine hosts go in ~/.ssh/config.local, which is not synced.
 Include config.local
 
-Host *
+# Over SSH, fall through to $SSH_AUTH_SOCK, the forwarded agent.
+Match host * exec "test -z \"$SSH_CONNECTION\""
   IdentityAgent ~/.1password/agent.sock

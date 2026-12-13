@@ -56,7 +56,29 @@ typeset -U path
 
 # Environment
 export EDITOR='nvim'
-export SSH_AUTH_SOCK=~/.1password/agent.sock
+if [[ -n $SSH_CONNECTION ]]; then
+  # Over SSH, use the client's forwarded agent through a fixed symlink, so tmux panes survive a reattach.
+  # /etc/profile.d/1password-ssh-auth-sock.sh overwrites the forwarded socket at login; sshd names it after its session pid.
+  _fwd_socks=(~/.ssh/agent/s.*.sshd.$PPID.*(N=))
+  if (( $#_fwd_socks )); then
+    ln -sf $_fwd_socks[1] ~/.ssh/agent.sock
+  elif [[ -S $SSH_AUTH_SOCK && $SSH_AUTH_SOCK != $HOME/.ssh/agent.sock && $SSH_AUTH_SOCK != $HOME/.1password/agent.sock ]]; then
+    ln -sf $SSH_AUTH_SOCK ~/.ssh/agent.sock
+  fi
+  unset _fwd_socks
+  export SSH_AUTH_SOCK=~/.ssh/agent.sock
+  # Prefer the configured signing key when the agent holds it (a forwarded 1Password has several keys).
+  _signing_key=$(git config --global --includes --get user.signingkey)
+  { ssh-add -L 2>/dev/null | grep -F -m1 "${_signing_key:-^}" || ssh-add -L 2>/dev/null | head -n1 } >| ~/.ssh/agent.pub.tmp
+  [[ -s ~/.ssh/agent.pub.tmp ]] && mv ~/.ssh/agent.pub.tmp ~/.ssh/agent.pub
+  unset _signing_key
+  # Sign commits with the forwarded key instead of 1Password, which would prompt on the desktop.
+  export GIT_CONFIG_COUNT=2
+  export GIT_CONFIG_KEY_0=gpg.ssh.program GIT_CONFIG_VALUE_0=ssh-keygen
+  export GIT_CONFIG_KEY_1=user.signingkey GIT_CONFIG_VALUE_1=~/.ssh/agent.pub
+else
+  export SSH_AUTH_SOCK=~/.1password/agent.sock
+fi
 export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_ALT_C_COMMAND="fd --type=d --hidden --strip-cwd-prefix --exclude .git"
