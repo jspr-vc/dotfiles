@@ -5,6 +5,7 @@ step "services"
 
 system_services=(sddm bluetooth NetworkManager power-profiles-daemon)
 pkg_installed mullvad-vpn && system_services+=(mullvad-daemon)
+pkg_installed tailscale && system_services+=(tailscaled)
 
 for svc in "${system_services[@]}"; do
     if systemctl is-enabled "$svc" &>/dev/null; then
@@ -25,6 +26,11 @@ if pkg_installed mullvad-vpn; then
         mullvad lan set allow >/dev/null
         info "mullvad LAN sharing allowed"
     fi
+fi
+
+# Joining the tailnet needs a browser login, so the installer only points at it.
+if pkg_installed tailscale && systemctl is-active --quiet tailscaled && ! tailscale status &>/dev/null; then
+    warn "tailscale is logged out; run: sudo tailscale up"
 fi
 
 # zram-generator does nothing without a config.

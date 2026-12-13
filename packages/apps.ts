@@ -41,6 +41,7 @@ export default {
     "vlc-plugin-ass": "styled subtitles for vlc",
     "mullvad-vpn": "VPN client, daemon enabled in install/services.sh",
     "wireguard-tools": "wg-quick for WireGuard profiles",
+    tailscale: "tailnet access to sector-7's *.lab.jspr.vc services, daemon enabled in install/services.sh",
     isoimagewriter: "writes ISOs to USB",
     "ventoy-bin": "multi-ISO bootable USB",
     "localsend-bin": "file and text transfer to phones on the same network",
