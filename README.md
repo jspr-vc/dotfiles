@@ -50,6 +50,13 @@ The `dotfiles` step asks for your git name and email, then lists the keys in 1Pa
 `gpu` edits `/etc/mkinitcpio.conf` and rebuilds the initramfs when it changes something. Reboot after.
 It also installs `xorg-primary-gpu.service`, which pins SDDM's Xorg to the GPU that has monitors attached on every boot (docs/adr/0003).
 
+The Caelestia VPN button toggles a NetworkManager WireGuard connection named `sg-sin`, which holds a private key and is not in the repo. Download a Singapore WireGuard config from your Mullvad account, then:
+
+```
+nmcli connection import type wireguard file sg-sin-wg-001.conf
+nmcli connection modify sg-sin-wg-001 connection.id sg-sin connection.interface-name sg-sin
+```
+
 ## Checks
 
 `./check.sh` runs stylua, luacheck, shellcheck and `luac -p`. Linters that are not installed are skipped with a warning.
