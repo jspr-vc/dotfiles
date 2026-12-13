@@ -58,7 +58,7 @@ typeset -U path
 export EDITOR='nvim'
 if [[ -n $SSH_CONNECTION ]]; then
   # Over SSH, use the client's forwarded agent through a fixed symlink, so tmux panes survive a reattach.
-  # /etc/profile.d/1password-ssh-auth-sock.sh overwrites the forwarded socket at login; sshd names it after its session pid.
+  # sshd names the forwarded socket after its session pid, so find it even if a login script overwrote SSH_AUTH_SOCK.
   _fwd_socks=(~/.ssh/agent/s.*.sshd.$PPID.*(N=))
   if (( $#_fwd_socks )); then
     ln -sf $_fwd_socks[1] ~/.ssh/agent.sock

@@ -14,6 +14,7 @@ fi
 install -d -m 700 "${HOME}/.ssh"
 touch "${HOME}/.ssh/authorized_keys"
 chmod 600 "${HOME}/.ssh/authorized_keys"
+sudo install -o root -g root -m 0644 "${DOTFILES}/system/1password-ssh-auth-sock.sh" /etc/profile.d/1password-ssh-auth-sock.sh
 sudo systemctl enable --now sshd
 sudo systemctl reload sshd
 info "sshd running; add each client's public key to ~/.ssh/authorized_keys"
