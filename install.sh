@@ -16,7 +16,7 @@ source "${DOTFILES}/install/lib.sh"
 command -v pacman &>/dev/null || die "pacman not found; this installer is Arch only"
 command -v sudo &>/dev/null || die "sudo not found; as root run 'pacman -S sudo' and put your user in wheel"
 
-STEPS=(bootstrap packages dotfiles sudo services theming sddm wallpapers caelestia zen boot gpu extras)
+STEPS=(bootstrap packages dotfiles sudo sshd services theming sddm wallpapers caelestia zen boot gpu extras)
 only=()
 skip=()
 
