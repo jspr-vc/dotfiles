@@ -1,4 +1,0 @@
-# Lets the Caelestia VPN toggle switch the Manila exit node on and off without a
-# password. Only these two exact commands, not the rest of `tailscale set`.
-Cmnd_Alias TS_EXIT = /usr/bin/tailscale set --exit-node\=ph-mnl-wg-001.mullvad.ts.net --exit-node-allow-lan-access, /usr/bin/tailscale set --exit-node\=
-%wheel ALL=(root) NOPASSWD: TS_EXIT
