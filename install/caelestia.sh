@@ -3,10 +3,10 @@
 # replaces on every upgrade. Copy them now and hook pacman to copy them again.
 # The scheme postHook (bin/sddm-sync) is wired through config/caelestia/cli.json.
 #
-# The hooks run as root, so they read root-owned copies under /usr/local, not
-# the repo: nothing in $HOME is executed as root and the hooks survive the repo
-# or the home directory moving. Rerun this step after editing a scheme or a
-# shell patch to refresh the copies.
+# The hook runs as root, so it reads a root-owned copy under /usr/local, not
+# the repo: nothing in $HOME is executed as root and the hook survives the repo
+# or the home directory moving. Rerun this step after editing a scheme to
+# refresh the copy.
 
 step "caelestia"
 
@@ -48,36 +48,17 @@ HOOK
     info "pacman hook written to $hook"
 fi
 
-# Shell customisations are patches on the packaged shell in /etc/xdg rather
-# than a copy in ~/.config/quickshell, so the QML always matches the installed
-# caelestia-shell. The hook re-applies them after every upgrade.
-patches_src="${DOTFILES}/config/caelestia/shell-patches"
-patches="$share/shell-patches"
-patcher=/usr/local/bin/caelestia-shell-patch
-sudo install -m 755 "${DOTFILES}/system/caelestia-shell-patch" "$patcher"
-sync_copy "$patches_src" shell-patches
-# Left by the old polkit patch. The agent now lives in config/quickshell/polkit.
-sudo rm -rf /etc/xdg/quickshell/caelestia/modules/polkit
-sudo "$patcher" "$patches" || warn "a shell patch no longer applies; update it in $patches_src"
+# Left by the old shell patches. Rebuilding the package restores its stock QML.
+if [ -e /etc/pacman.d/hooks/caelestia-shell-patches.hook ]; then
+    sudo rm -f /etc/pacman.d/hooks/caelestia-shell-patches.hook /usr/local/bin/caelestia-shell-patch
+    sudo rm -rf "$share/shell-patches"
+    yay -S --noconfirm --sudoloop caelestia-shell || warn "could not rebuild caelestia-shell; run 'yay -S caelestia-shell' to restore its stock files"
+    info "shell patches removed"
+fi
 
-sudo tee /etc/pacman.d/hooks/caelestia-shell-patches.hook >/dev/null <<HOOK
-[Trigger]
-Operation = Install
-Operation = Upgrade
-Type = Package
-Target = caelestia-shell
-
-[Action]
-Description = Applying caelestia shell patches
-Depends = patch
-When = PostTransaction
-Exec = ${patcher} ${patches}
-HOOK
-info "pacman hook written to /etc/pacman.d/hooks/caelestia-shell-patches.hook"
-
-# A config in ~/.config/quickshell shadows the patched package entirely
+# A config in ~/.config/quickshell shadows the packaged shell entirely
 if [ -e "${HOME}/.config/quickshell/caelestia" ]; then
-    warn "${HOME}/.config/quickshell/caelestia overrides the packaged shell and its patches; move it away"
+    warn "${HOME}/.config/quickshell/caelestia overrides the packaged shell; move it away"
 fi
 
 # User templates (config/caelestia/templates) render into

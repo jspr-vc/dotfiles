@@ -12,7 +12,7 @@ Two machines, selected by hostname:
 ```
 config/      symlinked to ~/.config/<name>
   hypr/      hyprland.lua entry; env, options, scheme, rules, binds, autostart; devices/<hostname>.lua last
-  caelestia/ shell.json, cli.json (scheme postHook), custom schemes, user templates, shell-patches/ applied to the packaged shell
+  caelestia/ shell.json, cli.json (scheme postHook), custom schemes (rerun `--only caelestia` after editing one), user templates
   nvim/      NvChad config, neovim itself comes from bob
   ghostty/ fuzzel/ gh-dash/ zsh/ tmux/ satty/ zathura/ MangoHud/ gtk-3.0/ xsettingsd/ xdg-desktop-portal/ starship.toml, electron and app flag files, dolphinrc kdeglobals baloofilerc
 bin/         symlinked to ~/.local/bin: audio-pick bt-pick win-pick keys-hint idle-suspend screenshot screenshot-unblocked swappy (satty shim) sddm-sync qt-sync polkit-agent game-mode shell-json-clean (git filter that keeps VPN and game mode toggles out of shell.json diffs) clip-menu ocr idle-inhibit status-tray note kill-pick zen-sync
@@ -20,7 +20,7 @@ home/        symlinked to ~ (.zshenv .gitconfig); identity and signing key go in
 claude/      symlinked to ~/.claude: global CLAUDE.md, the docs it references, settings.json, skills
 sddm/        the login theme, copied to /usr/share/sddm/themes/caelestia
 zen/         Zen without an account: policies.json (extensions, search) to /etc/zen/policies, user.js linked and profile/ (mods, shortcuts) copied by bin/zen-sync
-system/      root-run helpers: xorg-primary-gpu and its unit (install/gpu.sh), caelestia-shell-patch (install/caelestia.sh and a pacman hook, which run root-owned copies under /usr/local; rerun `--only caelestia` after editing a scheme or shell patch), sudoers-pwfeedback (install/sudo.sh copies it to /etc/sudoers.d/pwfeedback)
+system/      root-run helpers: xorg-primary-gpu and its unit (install/gpu.sh), sudoers-pwfeedback (install/sudo.sh copies it to /etc/sudoers.d/pwfeedback)
 packages/    desktop.ts, apps.ts, <hostname>.ts: typed { group: { package: "reason" } }
              flatpak/apps.ts: the same shape keyed by flathub application id, installed per user by the packages step
 install/     one file per install step
