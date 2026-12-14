@@ -51,7 +51,8 @@ export default {
 
   cli: {
     "github-cli": "gh, used by gh-dash and the sync skill",
-    "1password-cli": "op, secrets from 1Password in scripts",
+    "1password-cli": "op, secrets from 1Password in scripts, and the sudo password for bin/sudo-askpass",
+    zenity: "approval window for bin/sudo-askpass",
     fastfetch: "system info",
     "pacman-contrib": "paccache, checkupdates, pactree",
     imagemagick: "image conversion",

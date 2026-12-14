@@ -34,6 +34,9 @@
     ],
     "defaultMode": "auto"
   },
+  "env": {
+    "SUDO_ASKPASS": "/home/manok/.local/bin/sudo-askpass"
+  },
   "worktree": {
     "baseRef": "fresh"
   },

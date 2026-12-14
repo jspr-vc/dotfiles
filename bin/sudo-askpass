@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# sudo -A helper for Claude Code: shows the command sudo is about to run, and on
+# approval reads the sudo password from 1Password (which asks for its own unlock).
+# Claude Code's settings.json sets SUDO_ASKPASS, so terminal sudo is unaffected.
+
+set -u
+
+[ "${CLAUDECODE:-}" = "1" ] || exit 1
+
+ref="${SUDO_ASKPASS_OP_REF:-op://homelab/sudo/password}"
+cmd=$(ps -o args= -p "$PPID")
+
+zenity --question --no-markup --title="sudo request from Claude Code" \
+    --text="Allow root for:
+
+${cmd}" --ok-label="Allow" --cancel-label="Deny" --width=500 2>/dev/null || exit 1
+
+exec op read "$ref"

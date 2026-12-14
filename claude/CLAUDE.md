@@ -16,6 +16,10 @@
 
 - Docker for infrastructure services (Postgres, Redis, RabbitMQ). Application code runs locally unless the project requires otherwise.
 
+## sudo
+
+- Run root commands as `sudo -A <cmd>`. That pops an approval window on my desktop, so I can allow or deny each one. Plain `sudo` fails without a terminal.
+
 ## Infrastructure
 
 - **OpenTofu** (`tofu`) for IaC.
