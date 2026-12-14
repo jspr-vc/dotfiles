@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # sudo -A helper for Claude Code: shows the command sudo is about to run, and on
-# approval reads the sudo password from 1Password (which asks for its own unlock).
+# approval reads the sudo password from 1Password (which asks for its own unlock),
+# falling back to a password window when 1Password doesn't answer.
 # Claude Code's settings.json sets SUDO_ASKPASS, so terminal sudo is unaffected.
 
 set -u
@@ -15,4 +16,10 @@ zenity --question --no-markup --title="sudo request from Claude Code" \
 
 ${cmd}" --ok-label="Allow" --cancel-label="Deny" --width=500 2>/dev/null || exit 1
 
-exec op read "$ref"
+if pw=$(timeout 60 op read "$ref" 2>/dev/null) && [ -n "$pw" ]; then
+    printf '%s\n' "$pw"
+    exit 0
+fi
+
+# 1Password unavailable, denied or timed out: ask for the password directly.
+exec zenity --password --title="sudo password for Claude Code" 2>/dev/null
