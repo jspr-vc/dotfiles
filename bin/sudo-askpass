@@ -8,6 +8,12 @@ set -u
 
 [ "${CLAUDECODE:-}" = "1" ] || exit 1
 
+# Over SSH nobody is at the desktop to answer the window.
+if [ -n "${SSH_CONNECTION:-}" ] || pgrep -x sshd-session >/dev/null; then
+    echo "sudo-askpass: on SSH, run the command yourself in tmux" >&2
+    exit 1
+fi
+
 ref="${SUDO_ASKPASS_OP_REF:-op://homelab/sudo/password}"
 cmd=$(ps -o args= -p "$PPID")
 

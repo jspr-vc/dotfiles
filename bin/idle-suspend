@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# Suspend on idle, unless something is playing audio.
+# Suspend on idle, unless something is playing audio or an SSH session is open.
 
 set -euo pipefail
+
+if pgrep -x sshd-session >/dev/null; then
+    exit 0
+fi
 
 playing=$(pw-dump | jq '[.[] | select(
     (.info?.props?."media.class" // "" | test("^Stream/Output/Audio"))

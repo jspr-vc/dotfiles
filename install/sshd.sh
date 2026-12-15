@@ -18,3 +18,11 @@ sudo install -o root -g root -m 0644 "${DOTFILES}/system/1password-ssh-auth-sock
 sudo systemctl enable --now sshd
 sudo systemctl reload sshd
 info "sshd running; add each client's public key to ~/.ssh/authorized_keys"
+
+# Wake-on-LAN, so sector-7 can wake or power on this machine from away. The
+# BIOS settings it also needs are in the homelab repo's docs/remote-wake.md.
+while IFS=: read -r name type; do
+    [ "$type" = "802-3-ethernet" ] || continue
+    sudo nmcli connection modify "$name" 802-3-ethernet.wake-on-lan magic
+    info "wake-on-lan magic on $name"
+done < <(nmcli -t -f NAME,TYPE connection show)

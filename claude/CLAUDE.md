@@ -19,6 +19,7 @@
 ## sudo
 
 - Run root commands as `sudo -A <cmd>`. That pops an approval window on my desktop, so I can allow or deny each one. Plain `sudo` fails without a terminal.
+- When I'm on SSH, don't run sudo at all. I'm on SSH when `$SSH_CONNECTION` is set or `pgrep -x sshd-session` finds a process (Claude may run in a tmux session started at the desk). Print the full command in a code block so I can run it in another tmux pane, then wait for me to say it's done.
 
 ## Infrastructure
 
