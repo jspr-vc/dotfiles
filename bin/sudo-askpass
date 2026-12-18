@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# sudo -A helper for Claude Code: shows the command sudo is about to run, and on
+# sudo -A helper for Claude Code and the terminal: shows the command sudo is about to run, and on
 # approval reads the sudo password from 1Password (which asks for its own unlock),
 # falling back to a password window when 1Password doesn't answer.
-# Claude Code's settings.json sets SUDO_ASKPASS, so terminal sudo is unaffected.
+# Claude Code's settings.json and zshrc set SUDO_ASKPASS; plain sudo still prompts on the TTY.
 
 set -u
 
-[ "${CLAUDECODE:-}" = "1" ] || exit 1
+[ "${CLAUDECODE:-}" = "1" ] && who="Claude Code" || who="terminal"
 
 # Over SSH nobody is at the desktop to answer the window.
 if [ -n "${SSH_CONNECTION:-}" ] || pgrep -x sshd-session >/dev/null; then
@@ -17,7 +17,7 @@ fi
 ref="${SUDO_ASKPASS_OP_REF:-op://homelab/sudo/password}"
 cmd=$(ps -o args= -p "$PPID")
 
-zenity --question --no-markup --title="sudo request from Claude Code" \
+zenity --question --no-markup --title="sudo request from ${who}" \
     --text="Allow root for:
 
 ${cmd}" --ok-label="Allow" --cancel-label="Deny" --width=500 2>/dev/null || exit 1
@@ -28,4 +28,4 @@ if pw=$(timeout 60 op read "$ref" 2>/dev/null) && [ -n "$pw" ]; then
 fi
 
 # 1Password unavailable, denied or timed out: ask for the password directly.
-exec zenity --password --title="sudo password for Claude Code" 2>/dev/null
+exec zenity --password --title="sudo password for ${who}" 2>/dev/null

@@ -56,6 +56,7 @@ typeset -U path
 
 # Environment
 export EDITOR='nvim'
+export SUDO_ASKPASS="$HOME/.local/bin/sudo-askpass"
 if [[ -n $SSH_CONNECTION ]]; then
   # Over SSH, use the client's forwarded agent through a fixed symlink, so tmux panes survive a reattach.
   # sshd names the forwarded socket after its session pid, so find it even if a login script overwrote SSH_AUTH_SOCK.
