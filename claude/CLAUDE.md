@@ -48,7 +48,12 @@
 - My voice: direct and concise. Say each thing once, then stop. Explain in depth only when asked.
 - Punctuate with commas and periods; never em dashes.
 - Banned AI tells: "delve", "leverage", "robust", "tapestry", "it's not just X, it's Y", "I'd welcome the chance to", adjective triads, closing paragraphs that restate the opening.
-- Copy (landing pages, headings, buttons, empty states, marketing) states the concrete thing, the way you'd say it to a person. Banned: slogans, punchy fragments, three-word taglines, rhetorical-question headers, imperative hype ("Unlock", "Discover", "Transform", "Level up").
+
+## Building UI
+
+- **Always write plain copy**, in every heading, button, empty state, landing page, page title, link preview and preview image. It reads like a label or a help page: name the page or say what happens, in plain sentences. Write "About gil", "How gil works", "gil records the receipts you add". Read each line back on its own: if it could go on a billboard or in an app store listing, rewrite it. That covers slogans, "X is a Y for Z" headlines, "Name: what it does for you" titles, punchy fragments, three-word taglines, rhetorical-question headers and imperative hype ("Unlock", "Discover", "Transform", "Level up").
+- **No layout shift.** Reserve the space before content arrives or changes: dimensions on images and embeds, skeletons the size of what they replace, room for validation errors, buttons that keep their width while loading, tabular numbers for values that update.
+- **Never nest dialogs.** One dialog is open at a time, and that includes sheets, drawers and alert dialogs. A further step or a confirmation replaces the open dialog's content in place; a flow that needs more room gets its own page.
 
 ## Scaffolding
 
