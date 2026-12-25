@@ -18,6 +18,7 @@ Host sector-7
   IdentityAgent ~/.1password/agent.sock
   IdentityFile ~/.ssh/sector-7.pub
   IdentitiesOnly yes
+  ForwardAgent ~/.1password/agent.sock
 
 Host sector-7-local
   HostName 192.168.0.113
@@ -26,3 +27,4 @@ Host sector-7-local
   IdentityAgent ~/.1password/agent.sock
   IdentityFile ~/.ssh/sector-7.pub
   IdentitiesOnly yes
+  ForwardAgent ~/.1password/agent.sock
