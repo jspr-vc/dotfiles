@@ -1,4 +1,7 @@
 {
+  "env": {
+    "SUDO_ASKPASS": "/home/manok/.local/bin/sudo-askpass"
+  },
   "permissions": {
     "allow": [
       "Bash(git *)",
@@ -33,9 +36,6 @@
       "Bash(rm -rf /*)"
     ],
     "defaultMode": "auto"
-  },
-  "env": {
-    "SUDO_ASKPASS": "/home/manok/.local/bin/sudo-askpass"
   },
   "worktree": {
     "baseRef": "fresh"
@@ -133,5 +133,9 @@
       "**Org-specific CLIs**: None configured — project-specific tools observed: hyprctl, caelestia, qs, mullvad, busctl (Hyprland/Caelestia desktop environment tooling)",
       "routine under $HOME/dotfiles/ prefix: git status/diff/log/pull/add/commit/push and ./check.sh, per the repo's sync skill"
     ]
+  },
+  "model": "fable",
+  "sandbox": {
+    "enabled": false
   }
 }
