@@ -41,6 +41,11 @@ hl.config({
     },
 })
 
+-- Family alert display, placed on the Edge by the xeneon-edge rule. sector-7 serves it.
+hl.on("hyprland.start", function()
+    hl.exec_cmd("STRIFE_URL=https://strife.lab.jspr.vc electron44 ~/repos/jspr/strife/desktop")
+end)
+
 hl.gesture({ fingers = 3, direction = "down", action = "workspace" })
 
 -- hyprgrass touch gestures for the Edge. Configured only when the plugin is
