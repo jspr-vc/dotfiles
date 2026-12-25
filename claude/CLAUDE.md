@@ -18,8 +18,9 @@
 
 ## sudo
 
-- Run root commands as `sudo -A <cmd>`. That pops an approval window on my desktop, so I can allow or deny each one. Plain `sudo` fails without a terminal.
-- When I'm on SSH, don't run sudo at all. I'm on SSH when `$SSH_CONNECTION` is set or `pgrep -x sshd-session` finds a process (Claude may run in a tmux session started at the desk). Print the full command in a code block so I can run it in another tmux pane, then wait for me to say it's done.
+- Plain `sudo` fails in Claude Code (no TTY). Use `sudo -A`: `SUDO_ASKPASS` points at `~/.local/bin/sudo-askpass`, which shows me a zenity approval window and reads the password from 1Password. Doesn't work over SSH. On sector-7, run `ssh sector-7 'sudo -S -p "" <command> </dev/null'` instead: sudo there checks my forwarded 1Password agent, so never ask for the password. Show me the exact command and wait for my OK before any sudo that changes the system. Details and troubleshooting in `~/homelab/docs/sudo-over-ssh.md`. On other SSH hosts, ask me to run the command.
+- yay: `yay -S --noconfirm --sudoflags "-A" --answerdiff None --answerclean None <pkg>`. Read the AUR PKGBUILD (`yay -G <pkg>`) before installing a package for the first time.
+- Same idea for anything else that calls sudo itself: pass `-A` through its sudo-flags option, or set `SUDO="sudo -A"` if it takes one.
 
 ## Infrastructure
 
