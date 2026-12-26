@@ -14,7 +14,7 @@ if [ -n "${SSH_CONNECTION:-}" ] || pgrep -x sshd-session >/dev/null; then
     exit 1
 fi
 
-ref="${SUDO_ASKPASS_OP_REF:-op://homelab/sudo/password}"
+ref="${SUDO_ASKPASS_OP_REF:-op://Private/sudo/password}"
 cmd=$(ps -o args= -p "$PPID")
 
 zenity --question --no-markup --title="sudo request from ${who}" \
