@@ -21,3 +21,12 @@ fi
 if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl &>/dev/null; then
     hyprctl setcursor "$cursor_theme" "$cursor_size" >/dev/null || warn "hyprctl setcursor failed"
 fi
+
+# Claude Desktop sends its notification icon as a file:// URL, which caelestia
+# looks up as an icon theme name and draws as a checkerboard. Put an icon at the
+# path that lookup tries: a bare glyph, since the app's square tile looks shrunken
+# in the round frame. ~/.icons/hicolor has no icon cache to hide it.
+# Fixed upstream after caelestia-shell 2.6.0; drop this once that is released.
+claude_icon="${HOME}/.icons/hicolor/512x512/apps/file:/usr/lib/claude-desktop/resources/icon.png"
+rm -f "${claude_icon}.png"
+install -Dm644 "${DOTFILES}/install/claude-notification.svg" "${claude_icon}.svg"
